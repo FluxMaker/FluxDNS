@@ -15,8 +15,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -r requirements.txt pyinstaller
-      - run: pyinstaller --noconsole --onefile --collect-all customtkinter --name DeepDNS deepdns.py
+      - name: Build exe
+        shell: pwsh
+        run: |
+          pip install customtkinter pyinstaller
+          $src = (Get-ChildItem -Recurse -Filter deepdns.py | Select-Object -First 1).FullName
+          if (-not $src) { throw "deepdns.py не найден в репозитории" }
+          pyinstaller --noconsole --onefile --collect-all customtkinter --name DeepDNS $src
       - uses: actions/upload-artifact@v4
         with:
           name: DeepDNS-windows
